@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.5] — 2026-11-28
+
+- Offer a Windows x64 portable ZIP alongside the Windows installer, including the Bun service, overlay, and browser extensions.
+- Keep portable settings, Stockfish, and the Electron profile in a `data` folder beside the app, separate from an installed copy. Portable updates use manual ZIP replacement while preserving `data`.
+- Share the single-instance lock between installed and portable copies, and report when the portable data folder is not writable.
+
 ## [3.0.4] — 2026-11-14
 
 - Fix a Lichess Instant move race where the mouse could release before the board registered the drag. Chessist waits for the piece to reach the destination and reports an input error if the drag does not settle.

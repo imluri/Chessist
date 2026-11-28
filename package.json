@@ -1,6 +1,6 @@
 {
   "name": "chessist",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
@@ -9,6 +9,8 @@
     "electron": "electron .",
     "build": "bun scripts/build-renderer.mjs",
     "dist": "npm run build && npm run build:firefox && npm run build:ws-worker && electron-builder",
+    "dist:portable": "npm run build && npm run build:firefox && npm run build:ws-worker && electron-builder --config build/electron-builder.portable.cjs --win --x64",
+    "package:portable": "electron-builder --config build/electron-builder.portable.cjs --win --x64",
     "pack": "npm run build && npm run build:firefox && npm run build:ws-worker && electron-builder --dir",
     "build:overlay": "powershell -ExecutionPolicy Bypass -File scripts/build-overlay.ps1",
     "build:firefox": "node scripts/build-firefox-ext.mjs",

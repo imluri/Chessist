@@ -31,8 +31,23 @@ Windows 10/11. The transparent overlay is Windows-only.
 
 ## Install
 
-> Prebuilt installers will land on the [Releases](https://github.com/imluri/Chessist/releases) page.
-> Until then, install from source — one click builds **and** installs it.
+Download the Windows x64 build from [Releases](https://github.com/imluri/Chessist/releases).
+Choose **Chessist Setup** for installation with **Update & restart**, or **Chessist Portable**
+for a ZIP that runs without installation. Prebuilt downloads include the Bun service and overlay;
+you do not need to install Node.js, Bun, or the .NET SDK to run them.
+
+For the portable build, extract the **entire ZIP** to a persistent, writable folder and run
+`Chessist.exe`. Settings, Stockfish, and the Electron profile stay in the `data` folder beside
+the executable, separate from an installed copy's settings. Keep the included
+`chessist-portable.json` marker and all extracted files together. Stockfish downloads on first
+launch, so the first launch needs an internet connection.
+
+Both builds guide you through loading the browser extension in **Setup**. Keep a portable app's
+folder at the same path so the browser can find its extension. If you move the folder, load the
+extension again from its new location. Browser extension registration is per browser/profile.
+Run only one Chessist copy at a time.
+
+### Install from source
 
 **Requirements:** [Node 20+](https://nodejs.org/) and the
 [.NET SDK 8](https://dotnet.microsoft.com/download) (used to build the overlay).
@@ -57,7 +72,10 @@ Windows 10/11. The transparent overlay is Windows-only.
 **Updating:** open **About → Updates**. Windows installer builds with in-app updates can download
 the next stable release and restart Chessist from **Update & restart**. Older installer builds
 need one manual upgrade to get this feature. Git clones can update in place from release tags
-or from `main` with the beta channel. Source ZIP builds link to the release page.
+or from `main` with the beta channel. Portable and source ZIP builds link to the release page.
+To update a portable build, close Chessist, back up `data`, and extract the new portable ZIP into
+the same folder, replacing app files while keeping `data`. This preserves settings, Stockfish,
+and the extension's path.
 If your browser loaded the bundled extension folder, the extension reloads itself when a newer
 version arrives in that folder. Reload older extension versions once to enable this behavior.
 After an extension reload, refresh any chess tabs that were already open.
@@ -83,9 +101,13 @@ npm run build:overlay     # builds the C# overlay helper (overlay/bin/Release/ne
 npm run dev               # Vite + Electron
 ```
 
-Build an installer: `npm run dist` (output in `release/`). The installer includes a standalone
-Bun executable for the local WebSocket listener. The first build may download Bun's Windows x64
-baseline runtime. CI builds the overlay and installer on a `v*.*.*` tag.
+Build an installer with `npm run dist` (output in `release/`), or a Windows x64 portable ZIP with
+`npm run dist:portable` (output in `release/portable/`). Build the overlay first with
+`npm run build:overlay`. Both builds include a standalone Bun executable for the local WebSocket
+listener. The first build may download Bun's Windows x64 baseline runtime. After `npm run dist`,
+`npm run package:portable -- --publish never` reuses the built renderer, extensions, worker, and
+overlay to package the portable ZIP without compiling them again. CI builds and publishes both
+downloads on a `v*.*.*` tag.
 
 The browser extension connects to the Bun service at `ws://127.0.0.1:27301`. Bun handles browser
 requests and runs native Stockfish. Electron hosts the UI, saves settings, and manages the

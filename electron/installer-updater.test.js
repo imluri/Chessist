@@ -12,7 +12,7 @@ const content = Buffer.from('test installer contents')
 const digest = `sha256:${createHash('sha256').update(content).digest('hex')}`
 const asset = { name: 'Chessist.Setup.2.1.0-x64.exe', state: 'uploaded', size: content.length, digest }
 
-function mockUpdater({ installed, release, git }) {
+function mockUpdater({ installed, release, git, portable = false }) {
   const module = { exports: {} }
   const fetch = vi.fn(async () => ({ ok: true, json: async () => release }))
   const download = vi.fn()
@@ -29,9 +29,10 @@ function mockUpdater({ installed, release, git }) {
     child_process: { spawn }, path,
     fs: { existsSync: file => path.basename(file) === 'Uninstall Chessist.exe' ? installed : !!git },
     electron: {
-      app: { getVersion: () => '2.0.9', isPackaged: installed, getPath: () => path.resolve('Chessist.exe') },
+      app: { getVersion: () => '2.0.9', isPackaged: installed || portable, getPath: () => path.resolve('Chessist.exe') },
       net: { fetch },
     },
+    './portable': { portableDataPath: () => portable ? path.resolve('data') : null },
     './installer-updater': { installerAsset, downloadInstaller: download },
   }
   runInNewContext(readFileSync(new URL('./updater.js', import.meta.url), 'utf8'), {
@@ -60,6 +61,19 @@ describe('update preview', () => {
       ok: false, error: 'The available version changed. Check for updates again.',
     })
     expect(updater.download).not.toHaveBeenCalled()
+  })
+
+  it('keeps portable updates manual even beside a leftover uninstaller', async () => {
+    const updater = mockUpdater({ installed: true, portable: true, release })
+
+    await expect(updater.checkForUpdate()).resolves.toMatchObject({
+      manual: true, available: true, tag: 'v2.1.0', releaseNotes: body.trim(),
+    })
+    await expect(updater.applyUpdate()).resolves.toEqual({
+      ok: false, error: 'Open the release to download the update.',
+    })
+    expect(updater.download).not.toHaveBeenCalled()
+    expect(updater.spawn).not.toHaveBeenCalled()
   })
 
   it('uses the matching section of the target tag changelog in a source checkout', async () => {

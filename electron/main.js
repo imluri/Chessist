@@ -7,6 +7,7 @@ const { Overlay } = require('./overlay')
 const { Bridge } = require('./wsserver')
 const { PerformanceCheck } = require('./performance-check')
 const { Diagnostics } = require('./diagnostics')
+const { configurePortableData } = require('./portable')
 const updater = require('./updater')
 
 // --prod (or CHESSIST_PROD=1) forces production mode when running unpacked from
@@ -326,11 +327,19 @@ function readExtensionVersion(directory) {
   }
 }
 
-// Single instance: a second launch must not race for port 27301. If we can't get
-// the lock, focus the existing window and quit this one.
+// Acquire the lock with the common default userData path before redirecting a
+// portable profile. Installed and portable copies must share port 27301.
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
+  try {
+    configurePortableData(app)
+  } catch (error) {
+    dialog.showErrorBox('Chessist portable cannot start',
+      'Chessist could not prepare its data folder. Extract the entire ZIP to a writable folder and try again.\n\n' + error.message)
+    app.exit(1)
+  }
+
   app.on('second-instance', () => {
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore()

@@ -1,6 +1,7 @@
 const { spawn } = require('child_process')
 const path = require('path')
 const fs = require('fs')
+const { portableDataPath } = require('./portable')
 const { installerAsset, installerPath, clearInstallerFiles, downloadInstaller, launchInstaller } = require('./installer-updater')
 
 const ROOT = path.join(__dirname, '..')        // repo root (when run from source)
@@ -20,6 +21,9 @@ function appVersion() {
 
 function installedOnWindows() {
   const { app } = require('electron')
+  // A portable ZIP can be extracted over an old installation. Its marker still
+  // takes precedence, so updating can never convert it to an installed build.
+  if (portableDataPath(app)) return false
   // An unpacked build also has app.isPackaged. NSIS adds the adjacent uninstaller.
   return process.platform === 'win32' && app?.isPackaged &&
     fs.existsSync(path.join(path.dirname(app.getPath('exe')), 'Uninstall Chessist.exe'))

@@ -31,10 +31,15 @@ jobs:
       - name: Build installer
         run: npm run dist -- --publish never
 
+      - name: Build portable ZIP
+        run: npm run package:portable -- --publish never
+
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: release/Chessist Setup *-x64.exe
+          files: |
+            release/Chessist Setup *-x64.exe
+            release/portable/Chessist Portable *-x64.zip
           fail_on_unmatched_files: true
           generate_release_notes: true
