@@ -77,7 +77,7 @@ function scheduleReconnect() {
 }
 
 // Connect on every worker wake-up.
-chrome.runtime.onStartup.addListener(connectPresence)
+chrome.runtime.onStartup?.addListener(connectPresence)
 chrome.runtime.onInstalled.addListener(connectPresence)
 
 // Backup wake: an alarm revives the worker periodically and reconnects if needed.

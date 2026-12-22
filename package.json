@@ -4,6 +4,7 @@
   "private": true,
   "main": "electron/main.js",
   "scripts": {
+    "pack:mac": "bash scripts/mac-desktop.sh",
     "dev": "concurrently -k -n VITE,ELECTRON -c green,magenta \"vite\" \"wait-on tcp:5173 && electron .\"",
     "vite": "vite",
     "electron": "electron .",

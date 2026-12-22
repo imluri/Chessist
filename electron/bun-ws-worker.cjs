@@ -268,7 +268,7 @@ function allowedOrigin(origin) {
   if (origin === null) return true
   try {
     const url = new URL(origin)
-    return (url.protocol === 'chrome-extension:' || url.protocol === 'moz-extension:') &&
+    return (url.protocol === 'chrome-extension:' || url.protocol === 'moz-extension:' || url.protocol === 'safari-web-extension:') &&
       !!url.hostname && !url.port && !url.username && !url.password &&
       (url.pathname === '' || url.pathname === '/') && !url.search && !url.hash
   } catch {

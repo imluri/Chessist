@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('chessist', {
   finishPerformanceFrame: (id, result) => ipcRenderer.send('performance:frame-finished', id, result),
   openExternal: (url) => ipcRenderer.invoke('shell:open', url),
   getExtensionPath: () => ipcRenderer.invoke('extension:path'),
+  openSafariSetup: () => ipcRenderer.invoke('extension:safari'),
   revealExtensionFolder: () => ipcRenderer.invoke('extension:reveal'),
   getFirefoxPath: () => ipcRenderer.invoke('extension:firefox-path'),
   revealFirefoxFolder: () => ipcRenderer.invoke('extension:firefox-reveal'),

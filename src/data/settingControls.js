@@ -9,7 +9,7 @@ export const SETTINGS_GROUPS = {
         { key: 'depth', label: 'Depth', type: 'range', min: 10, max: 30 },
         {
           key: 'renderMode', label: 'Render mode', type: 'choice', options: [
-            { value: 'overlay', label: 'Overlay' },
+            ...(/Mac/.test(globalThis.navigator?.platform) ? [] : [{ value: 'overlay', label: 'Overlay' }]),
             { value: 'browser', label: 'In-page' },
             { value: 'electron', label: 'App' },
           ],
