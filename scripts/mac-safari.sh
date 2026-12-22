@@ -24,6 +24,6 @@ for file in "$project"/project.{xcproj,pbxproj}; do
 done
 cp build/SafariAppDelegate.swift "$stage/ChessistSafari/ChessistSafari/AppDelegate.swift"
 xcodebuild -project "$project" -scheme ChessistSafari -configuration Release \
-  -derivedDataPath "$stage/DerivedData" CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+  -derivedDataPath "$stage/DerivedData" ENABLE_OUTGOING_NETWORK_CONNECTIONS=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
 ditto "$stage/DerivedData/Build/Products/Release/ChessistSafari.app" release/ChessistSafari.app
 codesign --verify --deep release/ChessistSafari.app
