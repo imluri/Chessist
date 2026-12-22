@@ -33,6 +33,7 @@ function ModuleCard({ title, state, statusLabel, children }) {
   )
 }
 
+const isMac = /Mac/.test(globalThis.navigator?.platform)
 function StockfishModule({ status }) {
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
@@ -57,7 +58,7 @@ function StockfishModule({ status }) {
   return (
     <ModuleCard title="Stockfish engine" state={state} statusLabel={failed ? 'unavailable' : retrying ? 'restarting' : stockfishState}>
       <p style={{ fontSize: 12, color: 'rgb(var(--fg-muted))', lineHeight: 1.6, marginBottom: 12 }}>
-        Native Stockfish powers analysis. It's downloaded automatically on first run and stored with the app.
+        Native Stockfish powers analysis. {isMac ? "Installed via Homebrew." : "Downloaded automatically on first run."}
       </p>
       {(downloading || failed || retrying) && message && (
         <p role="status" style={{ fontSize: 12, color: failed ? STATUS.error.color : 'rgb(var(--fg-muted))', lineHeight: 1.6, marginBottom: 12 }}>
@@ -65,7 +66,7 @@ function StockfishModule({ status }) {
         </p>
       )}
       <button onClick={redownload} disabled={disabled} style={{ ...btn, opacity: disabled ? 0.5 : 1, cursor: disabled ? 'default' : 'pointer' }}>
-        {busy ? 'Re-downloading…' : 'Re-download Stockfish'}
+        {isMac ? 'Restart Stockfish' : busy ? 'Re-downloading…' : 'Re-download Stockfish'}
       </button>
       {actionError && <p role="alert" style={{ color: STATUS.error.color, fontSize: 12, marginTop: 8 }}>{actionError}</p>}
     </ModuleCard>
@@ -275,7 +276,7 @@ function PerformanceModule() {
 function ExtensionModule({ status }) {
   const [extPath, setExtPath] = useState('')
   const [ffPath, setFfPath] = useState('')
-  const [browser, setBrowser] = useState('chromium')   // 'chromium' | 'firefox'
+  const [browser, setBrowser] = useState(isMac ? 'safari' : 'chromium')   // 'chromium' | 'firefox'
   const [copied, setCopied] = useState('')
   const [showInstructions, setShowInstructions] = useState(false)
   useEffect(() => {
@@ -329,11 +330,18 @@ function ExtensionModule({ status }) {
       {(!connected || needsUpdate || showInstructions) && (
         <>
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+            {isMac && <Tab id="safari">Safari</Tab>}
             <Tab id="chromium">Chrome / Brave / Edge</Tab>
             <Tab id="firefox">Firefox</Tab>
           </div>
 
-          {browser === 'chromium' ? (
+          {browser === 'safari' ? (
+            <>
+              <Step n={1}>Chessist opens Safari setup on first launch. <button style={btn} onClick={async () => { const error = await window.chessist.openSafariSetup(); if (error) window.alert(error) }}>Retry Safari setup</button></Step>
+              <Step n={2}>For a local build, enable Allow unsigned extensions in Safari developer settings after each Safari restart.</Step>
+              <Step n={3}>Enable Chessist in Extensions, allow access to the chess sites you use and reload the board.</Step>
+            </>
+          ) : browser === 'chromium' ? (
             <>
               <Step n={1}>Open <code style={{ color: 'rgb(var(--fg))' }}>chrome://extensions</code> in Chrome, Brave, or Edge.</Step>
               <Step n={2}>Turn on <strong style={{ color: 'rgb(var(--fg))' }}>Developer mode</strong> (top-right toggle).</Step>
@@ -380,7 +388,7 @@ export default function SetupPage({ status }) {
       <StockfishModule status={status} />
       <DiagnosticsModule />
       <PerformanceModule />
-      <OverlayModule status={status} />
+      {!isMac && <OverlayModule status={status} />}
       <ExtensionModule status={status} />
     </div>
   )

@@ -48,7 +48,7 @@ class Bridge {
   }
 
   _launch() {
-    const bun = join(__dirname, '..', 'node_modules', 'bun', 'bin', process.platform === 'win32' ? 'bun.exe' : 'bun')
+    const bun = join(__dirname, '..', 'node_modules', 'bun', 'bin', 'bun.exe')
     const args = this.executable ? [String(this.port)] : [join(__dirname, 'bun-ws-worker.cjs'), String(this.port)]
     const env = { ...process.env }
     delete env.BUN_BE_BUN

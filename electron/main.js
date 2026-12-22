@@ -37,7 +37,7 @@ const gameSettings = {
   instantMove: false,
   autoMoveDelayMin: 0.1,
   autoMoveDelayMax: 0.3,
-  renderMode: 'overlay',   // 'overlay' | 'browser' | 'electron'
+  renderMode: process.platform === 'darwin' ? 'browser' : 'overlay',   // 'overlay' | 'browser' | 'electron'
   playerColor: 'auto',     // 'auto' | 'white' | 'black'
   // ── niche / advanced ──
   showMoveIcon: false,     // move-classification icons on the board
@@ -145,10 +145,11 @@ function startSubsystems() {
     if (Object.hasOwn(saved.engine || {}, key)) engineSettings[key] = saved.engine[key]
   }
   Object.assign(gameSettings, saved.game || {})
+  if (process.platform === 'darwin' && gameSettings.renderMode === 'overlay') gameSettings.renderMode = 'browser'
   Object.assign(appPrefs, saved.app || {})
   appPrefs.sidebarShortcuts = normalizeSidebarShortcuts(appPrefs.sidebarShortcuts)
   diagnostics.setEnabled(appPrefs.diagnosticsEnabled === true)
-  const executable = app.isPackaged ? path.join(process.resourcesPath, 'bun-ws-worker.exe') : undefined
+  const executable = app.isPackaged ? path.join(process.resourcesPath, process.platform === 'darwin' ? 'bun-ws-worker' : 'bun-ws-worker.exe') : undefined
   bridge = new Bridge(pushStatus, {
     executable,
     game: gameSettings,
@@ -169,7 +170,7 @@ function startSubsystems() {
     diagnosticsEnabled: diagnostics.enabled,
   })
   bridge.start().catch(() => {}) // The bridge reports startup failures through component status.
-  overlay.start()
+  if (process.platform !== 'darwin') overlay.start()
 
   prepareStockfish()
 }
@@ -194,7 +195,16 @@ function prepareStockfish(redownload = false) {
   return stockfishTask
 }
 
+async function openSafariSetup() {
+  if (process.platform !== 'darwin') return 'Safari setup requires macOS.'
+  const helper = app.isPackaged
+    ? path.join(process.resourcesPath, '..', 'Helpers', 'ChessistSafari.app')
+    : path.join(__dirname, '..', 'release', 'ChessistSafari.app')
+  return shell.openPath(helper)
+}
+
 function registerIpc() {
+  ipcMain.handle('extension:safari', openSafariSetup)
   ipcMain.handle('window:is-maximized', () => mainWindow?.isMaximized() ?? false)
   ipcMain.on('window:minimize', () => mainWindow?.minimize())
   ipcMain.on('window:maximize', () => {
@@ -277,7 +287,7 @@ function registerIpc() {
   })
   ipcMain.handle('update:get-beta', () => appPrefs.betaUpdates)
   ipcMain.handle('update:set-beta', (_e, beta) => { appPrefs.betaUpdates = !!beta; saveAll(); return appPrefs.betaUpdates })
-  ipcMain.handle('update:check', () => updater.checkForUpdate(appPrefs.betaUpdates))
+  ipcMain.handle('update:check', () => process.platform === 'darwin' ? { unsupported: true } : updater.checkForUpdate(appPrefs.betaUpdates))
   ipcMain.handle('update:apply', async (_event, expectedTag) => {
     if (updateInProgress) return { ok: false, error: 'An update is already in progress.' }
     updateInProgress = true
@@ -353,6 +363,15 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc()
     createWindow()
     startSubsystems()
+    if (process.platform === 'darwin' && app.isPackaged && !appPrefs.safariSetupOpened) {
+      const error = await openSafariSetup()
+      if (!error) {
+        appPrefs.safariSetupOpened = true
+        saveAll()
+      } else {
+        console.warn('Safari extension setup failed:', error)
+      }
+    }
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
   })
 }

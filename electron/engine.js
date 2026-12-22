@@ -94,7 +94,13 @@ class Engine {
       hash: Number.isSafeInteger(this.hashMb) ? this.hashMb : null,
     })
     if (!this._restarts) this.onStatus?.({ status: 'starting', message: 'Stockfish: starting…' })
-    const proc = spawn(this._path, [], { windowsHide: true })
+    let proc
+    try {
+      proc = spawn(this._path, [], { windowsHide: true })
+    } catch (error) {
+      this.onStatus?.({ status: 'error', message: 'Stockfish could not start: ' + error.message })
+      return
+    }
     this.proc = proc
     let startupError
     let stderr = ''

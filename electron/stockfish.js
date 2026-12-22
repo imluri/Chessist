@@ -77,6 +77,12 @@ function readWindowsExecutableArch(file) {
 
 // Resolve an existing stockfish path, or download one. userDataDir is app.getPath('userData').
 async function ensureStockfish(userDataDir, onStatus) {
+  if (process.platform === 'darwin') {
+    for (const file of ['/opt/homebrew/bin/stockfish', '/usr/local/bin/stockfish']) {
+      try { fs.accessSync(file, fs.constants.X_OK); return file } catch {}
+    }
+    throw new Error('Install Stockfish with brew install stockfish, then retry.')
+  }
   const dest = path.join(userDataDir, 'stockfish.exe')
   if (fs.existsSync(dest) && readWindowsExecutableArch(dest) === process.arch) return dest
 

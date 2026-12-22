@@ -14,7 +14,7 @@ Two parts working together:
 - **Chessist browser extension** — reads the board on chess.com / lichess.org, sends positions to the
   app, draws in-page arrows, and plays auto-moves.
 
-Windows 10/11. The transparent overlay is Windows-only.
+Windows 10/11 and local Apple silicon macOS builds. The transparent overlay is Windows-only.
 
 ## Features
 
@@ -46,6 +46,30 @@ Both builds guide you through loading the browser extension in **Setup**. Keep a
 folder at the same path so the browser can find its extension. If you move the folder, load the
 extension again from its new location. Browser extension registration is per browser/profile.
 Run only one Chessist copy at a time.
+
+### macOS and Safari (Apple silicon, local build)
+
+Install Xcode with its command-line tools, Node.js with npm, and Homebrew. Open Xcode once to complete setup.
+From the repository root run
+
+```sh
+brew install stockfish
+npm ci
+npm run pack:mac
+open release/mac-arm64/Chessist.app
+```
+
+The build packages the Safari web extension inside Chessist. On first launch Chessist
+opens its helper to register the extension and request Safari settings. Use **Setup → Safari →
+Retry Safari setup** to reopen it. Safari controls activation and site permissions.
+Local builds are ad hoc signed. Under Safari Settings → Advanced enable developer features,
+then allow unsigned extensions in Developer settings. Repeat that permission after restarting Safari.
+Enable Chessist in Extensions and grant access to the chess sites you use. Reload the board.
+
+Use In-page or App rendering. The Windows overlay and installer updates are unavailable.
+Safari lacks Chromium's debugger API, so debugger-dependent auto-moves are unsupported.
+Run `npm test` for automated tests. With Chessist open and no game running,
+`node scripts/mac-smoke.cjs` submits a sample position using a simulated Safari extension origin.
 
 ### Install from source
 

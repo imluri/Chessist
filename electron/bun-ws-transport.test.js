@@ -262,7 +262,7 @@ it('rejects ordinary web origins and shuts down active sockets', async () => {
   const website = connect(port, 'https://example.test')
   await expect(opened(website)).rejects.toThrow(/Unexpected server response/)
 
-  const localClient = connect(port)
+  const localClient = connect(port, 'safari-web-extension://ABC-123')
   await opened(localClient)
   const closed = once(localClient, 'close', { signal: AbortSignal.timeout(3000) })
   await bridge.stop()
